@@ -1,0 +1,6 @@
+{% load i18n %}
+Hello, {{ first_name }}.
+
+The password for username '{{ username }}' has been successfully updated.
+
+{% include 'invite/reset_confirm_email_message.txt' %}
