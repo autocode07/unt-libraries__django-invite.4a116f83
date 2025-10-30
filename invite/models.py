@@ -8,20 +8,9 @@ import uuid
 from . import settings as app_settings
 
 
-class InviteItem(models.Model):
-    """This is the model used to generate the forms."""
-
-    first_name = models.CharField(max_length=150)
-    last_name = models.CharField(max_length=150)
-    email = models.EmailField(max_length=150)
-    username = models.CharField(max_length=150)
-    greeting = models.TextField(blank=True)
-    permissions = models.ManyToManyField(Permission, blank=True)
-    groups = models.ManyToManyField(Group, blank=True)
-    is_super_user = models.BooleanField(default=False)
-
-    def __str__(self):
-        return self.first_name + ' ' + self.last_name
+def __str__(self):
+    """TODO: Implement this function"""
+    return "%s, %s: %s" % (self.last_name, self.first_name, self.email)
 
 
 class AbstractInvitation(models.Model):
