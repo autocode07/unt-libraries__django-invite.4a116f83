@@ -279,10 +279,6 @@ def revoke(request, code):
 @login_required(redirect_field_name=None,
                 login_url=reverse_lazy('invite:login'))
 def invite(request):
-    InviteItemFormSet = formset_factory(
-        forms.InviteItemForm,
-        formset=BaseFormSet,
-    )
     if request.method == 'POST':
         # Create a formset from the submitted data
         invite_item_formset = InviteItemFormSet(request.POST, request.FILES)
@@ -339,6 +335,10 @@ def invite(request):
         {
             'invite_item_formset': invite_item_formset,
         }
+    )
+    InviteItemFormSet = formset_factory(
+        forms.InviteItemForm,
+        formset=BaseFormSet,
     )
 
 
