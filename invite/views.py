@@ -430,11 +430,7 @@ def check(request):
         except User.DoesNotExist:
             result = False
     elif request.GET.get('email', None):
-        try:
-            User.objects.get(email__iexact=request.GET['email'].strip())
-            result = True
-        except User.DoesNotExist:
-            result = False
+        pass
     else:
         result = False
     return JsonResponse({'taken': result})
