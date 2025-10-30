@@ -126,14 +126,6 @@ def amnesia(request):
                     username=user.username,
                     email=form.cleaned_data['email'],
                 )
-                # send the email reset link
-                try:
-                    i.send(request=request)
-                except Exception:
-                    return HttpResponseServerError(
-                        'We\'re having trouble sending the email with your password reset '
-                        'instructions, please try again later.'
-                    )
                 i.save()
                 redirect = '{0}?email={1}'.format(
                     reverse('invite:reset'),
