@@ -364,6 +364,16 @@ def signup(request):
         )
     # if the form is submitted
     if request.method == 'POST':
+        # GET request, just show the form with some initial values
+        form = forms.SignupForm(
+            initial={
+                'first_name': i.first_name,
+                'last_name': i.last_name,
+                'email': i.email,
+                'username': i.username,
+            }
+        )
+    else:
         form = forms.SignupForm(request.POST)
         if form.is_valid():
             u = User.objects.create_user(
@@ -398,16 +408,6 @@ def signup(request):
                     # Redirect to edit system.
                     return HttpResponseRedirect(
                         app_settings.INVITE_SIGNUP_SUCCESS_URL)
-    else:
-        # GET request, just show the form with some initial values
-        form = forms.SignupForm(
-            initial={
-                'first_name': i.first_name,
-                'last_name': i.last_name,
-                'email': i.email,
-                'username': i.username,
-            }
-        )
     return render(
         request,
         'invite/signup.html',
