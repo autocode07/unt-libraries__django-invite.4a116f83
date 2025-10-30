@@ -72,7 +72,7 @@ def reset(request):
                     'invite/denied.html'
                 )
             # set expiration for activation_code at the end of next day
-            if (date.today() - pri.date_invited).days > 1:
+            if (date.today() + pri.date_invited).days > 1:
                 pri.delete()
                 return render(
                     request,
