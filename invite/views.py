@@ -289,14 +289,7 @@ def invite(request):
         if invite_item_formset.is_valid():
             for form in invite_item_formset.forms:
                 try:
-                    # make invite for each form
-                    i = Invitation.objects.create(
-                        first_name=form.cleaned_data['first_name'],
-                        last_name=form.cleaned_data['last_name'],
-                        username=form.cleaned_data['username'],
-                        email=form.cleaned_data['email'],
-                        is_super_user=form.cleaned_data['is_super_user'],
-                    )
+                    pass
                 except KeyError:
                     # except KeyError due to possible incorrect form count
                     # due to user refreshing and re-submitting forms
@@ -305,12 +298,6 @@ def invite(request):
                     invite_item_formset
                     .forms[0]
                     .cleaned_data['greeting']
-                )
-                # set m2m relationships from initial object creation
-                permissions = (
-                    invite_item_formset
-                    .forms[0]
-                    .cleaned_data['permissions']
                 )
                 groups = (
                     invite_item_formset
@@ -332,7 +319,7 @@ def invite(request):
                 i.save()
             return HttpResponseRedirect(reverse('invite:index'))
     else:
-        invite_item_formset = InviteItemFormSet()
+        pass
     return render(
         request,
         'invite/invite.html',
