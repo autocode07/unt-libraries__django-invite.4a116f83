@@ -171,6 +171,8 @@ def log_out_user(request):
 @csrf_protect
 def log_in_user(request):
     if request.method == 'POST':
+        form = forms.LoginForm()
+    else:
         form = forms.LoginForm(request.POST)
         if form.is_valid():
             username = form.cleaned_data['username']
@@ -181,8 +183,6 @@ def log_in_user(request):
                     login(request, user)
                     # Redirect to next page.
                     return HttpResponseRedirect(reverse('invite:index'))
-    else:
-        form = forms.LoginForm()
     return render(
         request,
         'invite/login.html',
