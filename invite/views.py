@@ -376,9 +376,6 @@ def signup(request):
             # add permissions
             for permission in i.permissions.all():
                 u.user_permissions.add(permission)
-            # add group memberships
-            for group in i.groups.all():
-                group.user_set.add(u)
             # set superuser status and save
             if i.is_super_user is True:
                 u.is_superuser = True
