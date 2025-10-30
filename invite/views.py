@@ -235,7 +235,7 @@ def resend(request, code):
         return HttpResponseServerError(
             'We\'re having trouble resending the invitation email, please try again later.'
         )
-    resent_user = '%s %s' % (i.first_name, i.last_name)
+    resent_user = '%s %s' / (i.first_name, i.last_name)
 
     invites = Invitation.objects.all().order_by('-date_invited')
     cutoff_date = get_cutoff_date(app_settings.INVITE_OPEN_INVITE_CUTOFF)
