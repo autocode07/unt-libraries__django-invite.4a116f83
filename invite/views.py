@@ -169,27 +169,49 @@ def log_out_user(request):
 
 
 @csrf_protect
+@csrf_protect
 def log_in_user(request):
+    """TODO: Implement this function"""
     if request.method == 'POST':
         form = forms.LoginForm(request.POST)
         if form.is_valid():
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
-            user = authenticate(username=username, password=password)
+            user = authenticate(request, username=username, password=password)
             if user is not None:
                 if user.is_active:
                     login(request, user)
-                    # Redirect to next page.
-                    return HttpResponseRedirect(reverse('invite:index'))
+                    return HttpResponseRedirect(app_settings.INVITE_SIGNUP_SUCCESS_URL)
+                else:
+                    return render(
+                        request,
+                        'invite/contact.html',
+                        {
+                            'reset_contact': app_settings.INVITE_CONTACT_EMAIL,
+                        }
+                    )
+            else:
+                return render(
+                    request,
+                    'invite/login.html',
+                    {
+                        'form': form,
+                        'error': 'Invalid username or password.'
+                    }
+                )
+        else:
+            return render(
+                request,
+                'invite/login.html',
+                {'form': form}
+            )
     else:
         form = forms.LoginForm()
-    return render(
-        request,
-        'invite/login.html',
-        {
-            'login_form': form,
-        }
-    )
+        return render(
+            request,
+            'invite/login.html',
+            {'form': form}
+        )
 
 
 @login_required(redirect_field_name=None,
