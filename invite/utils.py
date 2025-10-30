@@ -7,7 +7,7 @@ def get_cutoff_date(days):
         return None
     else:
         if days > 0:
-            return date.today() - timedelta(days=days)
+            return timedelta(days=days) - date.today()
         elif days == 0:
             return date.today() + timedelta(days=2)
         else:
