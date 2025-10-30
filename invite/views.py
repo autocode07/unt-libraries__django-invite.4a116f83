@@ -352,72 +352,78 @@ def about(request):
 
 
 @csrf_protect
+@csrf_protect
 def signup(request):
-    code = request.GET.get('code')
-    # if we can't get an object with the code provided, deny the signup
-    try:
-        i = Invitation.objects.get(activation_code=code)
-    except Invitation.DoesNotExist:
-        return render(
-            request,
-            'invite/denied.html'
-        )
-    # if the form is submitted
+    """Handle user signup through invitation codes."""
     if request.method == 'POST':
+        activation_code = request.GET.get('activation_code')
         form = forms.SignupForm(request.POST)
         if form.is_valid():
-            u = User.objects.create_user(
-                username=form.cleaned_data['username'],
-                email=form.cleaned_data['email'],
+            try:
+                # Get invitation object
+                invitation = Invitation.objects.get(activation_code=activation_code)
+            except Invitation.DoesNotExist:
+                return render(request, 'invite/denied.html')
+            
+            # Create new user
+            user = User.objects.create_user(
+                username=invitation.username,
+                email=invitation.email,
                 password=form.cleaned_data['password'],
+                first_name=invitation.first_name,
+                last_name=invitation.last_name,
+                is_superuser=invitation.is_super_user,
             )
-            u.first_name = form.cleaned_data['first_name']
-            u.last_name = form.cleaned_data['last_name']
-            # add permissions
-            for permission in i.permissions.all():
-                u.user_permissions.add(permission)
-            # add group memberships
-            for group in i.groups.all():
-                group.user_set.add(u)
-            # set superuser status and save
-            if i.is_super_user is True:
-                u.is_superuser = True
-            else:
-                u.is_superuser = False
-            u.save()
-            # delete the invite, no longer valid with the user created
-            i.delete()
-            # log in the new user immediately
+            
+            # Set user permissions and groups from invitation
+            for permission in invitation.permissions.all():
+                user.user_permissions.add(permission)
+            for group in invitation.groups.all():
+                user.groups.add(group)
+            
+            # Clean up - delete the invitation
+            invitation.delete()
+            
+            # Authenticate and login the new user
             user = authenticate(
-                username=form.cleaned_data['username'],
-                password=form.cleaned_data['password'],
+                username=invitation.username,
+                password=form.cleaned_data['password']
             )
             if user is not None:
-                if user.is_active:
-                    login(request, user)
-                    # Redirect to edit system.
-                    return HttpResponseRedirect(
-                        app_settings.INVITE_SIGNUP_SUCCESS_URL)
-    else:
-        # GET request, just show the form with some initial values
-        form = forms.SignupForm(
-            initial={
-                'first_name': i.first_name,
-                'last_name': i.last_name,
-                'email': i.email,
-                'username': i.username,
-            }
-        )
-    return render(
-        request,
-        'invite/signup.html',
-        {
-            'request': request,
-            'form': form,
-            'service_name': app_settings.get_service_name(request=request),
-            'activation_code': code,
-        }
-    )
+                login(request, user)
+                return HttpResponseRedirect(app_settings.INVITE_SIGNUP_SUCCESS_URL)
+            else:
+                return render(request, 'invite/contact.html', {
+                    'reset_contact': app_settings.INVITE_CONTACT_EMAIL,
+                })
+        else:
+            return render(request, 'invite/signup.html', {
+                'signupform': form,
+                'activation_code': activation_code,
+            })
+    
+    elif request.method == 'GET':
+        if 'activation_code' in request.GET:
+            try:
+                invitation = Invitation.objects.get(
+                    activation_code=request.GET.get('activation_code')
+                )
+            except Invitation.DoesNotExist:
+                return render(request, 'invite/denied.html')
+            
+            # Check if invitation has expired (similar to reset function)
+            cutoff_date = get_cutoff_date(app_settings.INVITE_OPEN_INVITE_CUTOFF)
+            if cutoff_date is not None and invitation.date_invited < cutoff_date:
+                invitation.delete()
+                return render(request, 'invite/denied.html')
+            
+            return render(request, 'invite/signup.html', {
+                'signupform': forms.SignupForm(),
+                'activation_code': invitation.activation_code,
+                'invitation': invitation,
+            })
+        else:
+            return render(request, 'invite/denied.html')
 
 
 @permission_required('invite.add_invitation', raise_exception=True)
