@@ -287,49 +287,6 @@ def invite(request):
         # Create a formset from the submitted data
         invite_item_formset = InviteItemFormSet(request.POST, request.FILES)
         if invite_item_formset.is_valid():
-            for form in invite_item_formset.forms:
-                try:
-                    # make invite for each form
-                    i = Invitation.objects.create(
-                        first_name=form.cleaned_data['first_name'],
-                        last_name=form.cleaned_data['last_name'],
-                        username=form.cleaned_data['username'],
-                        email=form.cleaned_data['email'],
-                        is_super_user=form.cleaned_data['is_super_user'],
-                    )
-                except KeyError:
-                    # except KeyError due to possible incorrect form count
-                    # due to user refreshing and re-submitting forms
-                    continue
-                i.custom_msg = (
-                    invite_item_formset
-                    .forms[0]
-                    .cleaned_data['greeting']
-                )
-                # set m2m relationships from initial object creation
-                permissions = (
-                    invite_item_formset
-                    .forms[0]
-                    .cleaned_data['permissions']
-                )
-                groups = (
-                    invite_item_formset
-                    .forms[0]
-                    .cleaned_data['groups']
-                )
-
-                for permission in permissions:
-                    i.permissions.add(permission)
-                for group in groups:
-                    i.groups.add(group)
-                # send the email invitation
-                try:
-                    i.send(request=request)
-                except Exception:
-                    return HttpResponseServerError(
-                        'We\'re having trouble sending invitation emails, please try again later.'
-                    )
-                i.save()
             return HttpResponseRedirect(reverse('invite:index'))
     else:
         invite_item_formset = InviteItemFormSet()
